@@ -1,80 +1,67 @@
-# Camouflage with Dispersive Flies Optimisation (mini-project)
+# Hiding a Moth on Tree Bark with Swarm Intelligence
 
-Problem: Where should a moth sit on a tree trunk and what appearance should it have, making it most difficult to see? A search method (an optimiser) explores various moth settings and a fitness function rates each moth according to how difficult it is to spot (lower the better hidden). The most investigated method is the Dispersive Flies Optimisation (DFO). It is compared with four other methods (Random search, Hill climber, Genetic algorithm, Particle swarm).
+Can a search algorithm find where, and how, to place a moth on a tree so it's hardest to spot? I compared **Dispersive Flies Optimisation (DFO)** with four other search methods to find out.
 
-## Setup
-To install the packages use pip: pip install numpy scipy matplotlib pillow
+![Poorly placed moth vs DFO placement vs DFO placement and colour](results/before_after.png)
 
-Make sure Tree_with_bark.jpg and moth.jpg are saved with the code.
+## The idea
+I put a moth cut-out on a photo of a tree trunk and gave every possible placement a "how easy is it to spot?" score. **Lower = better hidden.**
 
-## Run
-Do a --quick test first (this is going to overwrite the results)
+The score compares the moth with a ring of bark around it:
+- brightness differences
+- colour differences
+- edge (texture) differences
+- a big penalty if the ring isn't bark (leaves or sky)
 
-1. python run_experiments.py all --quick
-This is going to take 2-3 minutes, only checks if the code works.
+## What the algorithms could change
+| Version | What the algorithm controls |
+|---|---|
+| **4-D** | position (x, y), angle, size |
+| **6-D** | + brightness and warmth (colour) |
+| **7-D** | + blending with the bark underneath |
 
-2. python run_experiments.py compare
-5 algorithms * 30 runs, 4-D and 6-D genome
-
-3. python run_experiments.py tune
-DFO population size * disturbance threshold grid
-
-4. python run_experiments.py advanced
-Colour-changing moth, second-opinion bark check, pictures
-
-5. python run_experiments.py visuals
-Fitness landscape, swarm snapshots, animated GIF
-
-6. python run_experiments.py delta
-Larger disturbance values for DFO vs PSO 
-
-7. python run_experiments.py pattern
-7-D genome (colour + capped fade towards the bark)
-
-8. python analyse_stats.py
-Two-sided statistics from the results saved
-
-- The seeds are fixed for all random runs (1000+ run number), which means it is possible to repeat the results.
-
-## Files 
-
-| File | What it is |
-|----|----|
-|`camo_core.py` | The colours for the moth cut-out and the genome are stored in this file. This file contains the problem: moth cut out genome, fitness function (WEIGHTS), colour change, fade gene(BLEND_MAX), second opinion bark check.|
-|`algorithms.py`| DFO + 4 comparison methods, all with the same number of fitness evaluations (in addition to DFO) |
-|`run_experiments.py` | runs the experiments & creates the tables, graph, pictures and GIF |
-|`analyse_stats.py` | Two sided Mann-Whitney tests with Holm correction A12 and confidence intervals |
-
-
-## Genome versions
-
-| Version | Numbers | Meaning |
-|----|----|----|
-| 4-D | x,y, angle, scale | only places the moth |
-| 6-D | + brightness, warmth | the moth may also change the colour |
-| 7-D | +blend | the moth may also fade towards the bark under it, by at most `BLEND_MAX` (0.6 from the main results. 0.3 in the sensitivity test) |
-
+## How I compared them
+- **5 methods:** DFO, random search, hill-climber, genetic algorithm (GA) and particle swarm optimisation (PSO)
+- **Same budget for all:** 3,030 score checks per run, 30 runs each
+- **Statistics:** Mann–Whitney U tests with Holm correction, plus Vargha–Delaney A12 effect sizes
+- **Parameter study:** tested DFO with different swarm sizes and disturbance values
 
 ## Results
-| Output | What it shows |
-|----|----|
-|`compare_stats_4d/6d/7d.csv`, `compare_runs_*.csv`, `convergence_*.png`, `boxplot_*.png` | 5 algorithms * 30 runs for each genome version |
-| `stats_two_sided.csv` (from `analyse_stats.py`) | two-sided tests, Holm corrected, A12 |
-| `tune_grid.csv`, `tune_heatmap.png` | DFO population size  * disturbance threshold |
-| `delta_extend.csv`, `delta_extend.png` | larger disturbance thresholds |
-| `advanced_colour.csv`, `best_genomes.csv`, `before_after.png` | 4-D against 6-D winning settings, pictures |
-| `anomaly_check.csv`, `anomaly_boxplot.png` | second opinion check against real bark patches |
-| `best_genomes_7d.csv`, `pattern_check.csv`, `pattern_before_after.png` | the 7-D (fade) experiment |
-| `fitness_landscape.png`, `swarm_snapshots.png`, `dfo_swarm.gif` | visualisations |
-| `sensitivity_blend03/` | the 7-D experiment repeated with `BLEND_MAX = 0.3` |
-| `before_border_fix/` | an earlier run; prior to moth being separated from the picture border |
+Final score, mean ± SD over 30 runs (lower is better):
 
-## Known limits
-- The fitness is not an actual predator, but a hand made score. It employs human like colour(CIELAB), one moth and one tree.
-- When a second opinion bark check is performed it will look for the same colours as the fitness, but will not see where the moth is.
-- There are several winning settings on the edge of their allowable range (smallest size, darkest colour, maximum fade, which affects the results).
-- DFO is a swarm method, not an evolutionary one; and that the reports "evolution" is just a metaphor.
+| Method | 4-D | 6-D | 7-D |
+|---|---|---|---|
+| DFO | 45.11 ± 1.58 | 6.15 ± 0.86 | 2.58 ± 0.76 |
+| Random search | 45.15 ± 0.58 | 9.83 ± 1.84 | 7.24 ± 1.58 |
+| Hill-climber | 44.16 ± 0.39 | 6.29 ± 0.24 | 3.08 ± 0.38 |
+| GA | 43.75 ± 0.66 | 5.76 ± 0.20 | 2.86 ± 0.49 |
+| PSO | **43.55 ± 0.66** | **5.63 ± 0.19** | **2.51 ± 0.89** |
 
-## Declarations 
-- I used Claude to improve my grammar, spelling, structuring of the sentences, to plan the experiments and to find mistakes. All the ideas, content and analysis are my own.
-- Image sources: [moth.jpg, Tree_with_bark.jpg:  Pinterest]
+## What I found
+- **DFO was competitive, but not the best.** In 4-D it did no better than random search, and PSO and GA came out on top.
+- **Changing colour mattered more than the algorithm.** Letting the moth change colour cut DFO's score from 45.1 to 6.2.
+- **The rules of the test matter as much as the algorithm.** In 7-D, which method wins depends on the blending limit I chose.
+- **I found and fixed a bug in my own setup.** At first the moth could sit at the edge of the photo, where the ring of bark gets cut off and the score looks better than it should. After the fix, the winners on the border dropped from 28/30 to 4/30.
+
+## Honest limitations
+The score is a hand-made formula, not a real predator. It's one moth on one tree, and only DFO was tuned, so the comparison is fair on budget but not on tuning effort.
+
+## Files
+| File / folder | What it is |
+|---|---|
+| `camo_core.py` | Loads the images, places the moth and calculates the score |
+| `algorithms.py` | DFO, random search, hill-climber, GA and PSO |
+| `run_experiments.py` | Runs all the experiments |
+| `analyse_stats.py` | Statistical tests |
+| `results/` | Results and figures |
+| `moth.jpg`, `Tree_with_bark.jpg` | Input images |
+| `HOW_TO_RUN.md` | Instructions for running the code |
+
+## How to run
+See [HOW_TO_RUN.md](HOW_TO_RUN.md) for instructions.
+
+## Credits
+- **DFO:** M. M. al-Rifaie (2014), *Dispersive Flies Optimisation*, FedCSIS.
+- **Photos:** PHOTO_SOURCE
+
+Made for the COMP1805 Natural Computing module at the University of Greenwich.
