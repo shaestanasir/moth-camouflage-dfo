@@ -2,7 +2,7 @@
 
 Can a search algorithm find where, and how, to place a moth on a tree so it's hardest to spot? I compared **Dispersive Flies Optimisation (DFO)** with four other search methods to find out.
 
-![Poorly placed moth vs DFO placement vs DFO placement and colour](results/before_after.png)
+!before_after.png
 
 ## The idea
 I put a moth cut-out on a photo of a tree trunk and gave every possible placement a "how easy is it to spot?" score. **Lower = better hidden.**
