@@ -62,6 +62,6 @@ See [HOW_TO_RUN.md](HOW_TO_RUN.md) for instructions.
 
 ## Credits
 - **DFO:** M. M. al-Rifaie (2014), *Dispersive Flies Optimisation*, FedCSIS.
-- **Photos:** PHOTO_SOURCE
+- **Photos:** Pinterest
 
 Made for the COMP1805 Natural Computing module at the University of Greenwich.
