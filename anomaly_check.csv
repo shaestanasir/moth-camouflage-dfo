@@ -1,0 +1,5 @@
+method,mean_anomaly,std,fraction_below_bark_95th_pct
+Naive random placement,20.357,0.094,0.00
+Random search best,20.371,0.059,0.00
+DFO (placement),20.372,0.048,0.00
+DFO (placement + colour),5.286,0.339,0.00

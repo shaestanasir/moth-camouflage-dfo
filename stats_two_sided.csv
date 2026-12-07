@@ -1,0 +1,5 @@
+dimension,DFO_vs,p_raw_two_sided,p_Holm,A12_DFO_better,better_by_mean
+7,Random,0.000000,0.000000,0.991,DFO
+7,HillClimb,0.003671,0.011013,0.719,DFO
+7,GA,0.005828,0.011656,0.292,GA
+7,PSO,0.023243,0.023243,0.329,PSO
